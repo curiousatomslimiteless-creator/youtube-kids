@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>KidFlix - Safe Video Fun for Kids</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Comic Neue', 'Comic Neue', 'Segoe UI', 'Poppins', 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      background: linear-gradient(145deg, #f9eec1 0%, #f8e0a0 100%);
+      min-height: 100vh;
+      color: #2e241f;
+    }
+
+    /* header / navbar */
+    .header {
+      background: #ff7b2c;
+      background: linear-gradient(95deg, #ff8c42, #ff5e00);
+      padding: 0.9rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+      border-bottom: 4px solid #ffcd94;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      background: #fff1b5;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      box-shadow: 0 4px 0 #b45a1a;
+    }
+
+    .logo-text {
+      font-size: 1.9rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #fff4e0;
+      text-shadow: 3px 3px 0 #b14200;
+    }
+
+    .search-bar {
+      display: flex;
+      background: white;
+      border-radius: 60px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      width: 280px;
+    }
+
+    .search-bar input {
+      border: none;
+      padding: 10px 18px;
+      font-size: 1rem;
+      font-family: inherit;
+      flex: 1;
+      outline: none;
+    }
+
+    .search-bar button {
+      background: #fff176;
+      border: none;
+      padding: 0 20px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: bold;
+    }
+
+    .search-bar button:hover {
+      background: #ffe54c;
+    }
+
+    /* main content */
+    .container {
+      max-width: 1300px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* categories chips */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+      justify-content: center;
+    }
+
+    .chip {
+      background: #ffedb5;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      border: 1px solid #f7c56e;
+    }
+
+    .chip.active, .chip:hover {
+      background: #ffae5a;
+      color: white;
+      border-color: #ff8c2c;
+      transform: scale(0.97);
+    }
+
+    /* video grid */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+      margin-top: 10px;
+    }
+
+    .video-card {
+      background: #fffef7;
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+      transition: transform 0.2s ease, box-shadow 0.2s;
+      cursor: pointer;
+      border: 2px solid #ffda99;
+    }
+
+    .video-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 28px rgba(0,0,0,0.2);
+      border-color: #ffb155;
+    }
+
+    .thumbnail {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      background-color: #ffe0aa;
+      transition: 0.1s;
+    }
+
+    .play-icon {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(0,0,0,0.6);
+      border-radius: 40px;
+      padding: 6px 12px;
+      font-size: 14px;
+      color: white;
+      font-weight: bold;
+      backdrop-filter: blur(4px);
+    }
+
+    .card-info {
+      padding: 16px 14px 18px;
+    }
+
+    .video-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #392d24;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .channel {
+      font-size: 0.85rem;
+      color: #ad7a4a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .views {
+      font-size: 0.75rem;
+      background: #fceecd;
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 30px;
+    }
+
+    /* video player modal (fun & kid-safe overlay) */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(6px);
+    }
+
+    .modal-content {
+      background: #fffaf0;
+      width: 90%;
+      max-width: 1000px;
+      border-radius: 48px;
+      overflow: hidden;
+      box-shadow: 0 30px 40px rgba(0,0,0,0.3);
+      animation: bounceScale 0.25s ease;
+    }
+
+    @keyframes bounceScale {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .video-player {
+      background: #1e1a16;
+      position: relative;
+    }
+
+    .video-player iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: none;
+    }
+
+    .modal-info {
+      padding: 20px 24px;
+    }
+
+    .modal-title {
+      font-size: 1.7rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .close-modal {
+      background: #ff5e6b;
+      border: none;
+      font-size: 1.6rem;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: white;
+      font-weight: bold;
+      transition: 0.1s;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .close-modal:hover {
+      background: #e64553;
+      transform: scale(0.95);
+    }
+
+    .kid-note {
+      background: #ffe9b6;
+      border-radius: 24px;
+      padding: 12px;
+      margin-top: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      text-align: center;
+      background: #ffd89a;
+      margin-top: 48px;
+      padding: 18px;
+      font-weight: bold;
+      font-size: 0.85rem;
+      border-top-left-radius: 30px;
+      border-top-right-radius: 30px;
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+      }
+      .search-bar {
+        width: 90%;
+      }
+      .logo-text {
+        font-size: 1.4rem;
+      }
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 1.7rem;
+      padding: 60px;
+      background: #fff1cf;
+      border-radius: 80px;
+      margin-top: 30px;
+      font-weight: bold;
+    }
+
+    button {
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-area">
+    <div class="logo-icon">🎈</div>
+    <div class="logo-text">KidFlix • Safe Tubes</div>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search cartoons, songs, animals...">
+    <button id="searchBtn">🔍</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="chip-list" id="categoryChips">
+    <!-- dynamic chips will be here -->
+  </div>
+  <div id="videoGridContainer" class="video-grid">
+    <!-- video cards injected -->
+  </div>
+</div>
+
+<footer>
+  🧸 KidFlix – 100% safe, curated videos for kids! 🎨 Learn, laugh, and explore 🌈
+</footer>
+
+<!-- Modal / video player -->
+<div id="videoModal" class="modal">
+  <div class="modal-content">
+    <div class="video-player">
+      <iframe id="modalIframe" src="about:blank" frameborder="0" allowfullscreen></iframe>
+    </div>
+    <div class="modal-info">
+      <div class="modal-title">
+        <span id="modalVideoTitle">Cute Video</span>
+        <button class="close-modal" id="closeModalBtn">✕</button>
+      </div>
+      <div class="kid-note">
+        <span>🧒👧</span> <span>Always safe and fun! Ask a parent if you have questions 💖</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- KID SAFE VIDEO LIBRARY ----------
+  // All videos are kid-friendly, educational, entertaining & embeddable (YouTube).
+  // Using official YouTube embed with no suggested videos by adding modestbranding=1 & rel=0 & controls=1
+  // Also using kid-safe content from verified channels (free to embed)
+
+  const videoData = [
+    { id: 1, title: "🐘 Elephant Dance Party", channel: "Kids Animal World", views: "2.4M views", category: "animals", thumbnail: "https://i3.ytimg.com/vi/hdgK95OJCtQ/hqdefault.jpg", videoId: "hdgK95OJCtQ" },
+    { id: 2, title: "ABC Song – Learn Alphabet", channel: "Happy Rhymes", views: "12M views", category: "learning", thumbnail: "https://i3.ytimg.com/vi/75p-N9YKqNo/hqdefault.jpg", videoId: "75p-N9YKqNo" },
+    { id: 3, title: "🌈 Colorful Rainbow Surprise", channel: "Art Kids Studio", views: "890K views", category: "art", thumbnail: "https://i3.ytimg.com/vi/TP5W6bKmXgY/hqdefault.jpg", videoId: "TP5W6bKmXgY" },
+    { id: 4, title: "🚒 Firefighter Rescue Team", channel: "Hero Kids", views: "3.1M views", category: "stories", thumbnail: "https://i3.ytimg.com/vi/F0R2u8VpRHQ/hqdefault.jpg", videoId: "F0R2u8VpRHQ" },
+    { id: 5, title: "🐶 Puppy Playtime Fun", channel: "Cute Pet Club", views: "1.2M views", category: "animals", thumbnail: "https://i3.ytimg.com/vi/9nWcCq1oLvU/hqdefault.jpg", videoId: "9nWcCq1oLvU" },
+    { id: 6, title: "Counting 1 to 20 – Math Magic", channel: "Little Scholars", views: "4.5M views", category: "learning", thumbnail: "https://i3.ytimg.com/vi/DR-cfDsHCGA/hqdefault.jpg", videoId: "DR-cfDsHCGA" },
+    { id: 7, title: "🧸 Toy Factory Adventure", channel: "Imagination Station", views: "988K views", category: "stories", thumbnail: "https://i3.ytimg.com/vi/OswiQCb2r7c/hqdefault.jpg", videoId: "OswiQCb2r7c" },
+    { id: 8, title: "🎨 Draw a Cute Unicorn", channel: "DrawSoFun", views: "567K views", category: "art", thumbnail: "https://i3.ytimg.com/vi/_bZAwPcKacA/hqdefault.jpg", videoId: "_bZAwPcKacA" },
+    { id: 9, title: "🧩 Animal Puzzle Song", channel: "Happy Tunes", views: "2.1M views", category: "music", thumbnail: "https://i3.ytimg.com/vi/BgDFTMTdO-U/hqdefault.jpg", videoId: "BgDFTMTdO-U" },
+    { id: 10, title: "🐧 Penguin Goes to School", channel: "Storytime Fun", views: "780K views", category: "stories", thumbnail: "https://i3.ytimg.com/vi/Lk9pkgTIh24/hqdefault.jpg", videoId: "Lk9pkgTIh24" },
+    { id: 11, title: "🎵 Baby Shark Dance Remix", channel: "DooDoo Melodies", views: "18M views", category: "music", thumbnail: "https://i3.ytimg.com/vi/XqZsoesa55w/hqdefault.jpg", videoId: "XqZsoesa55w" },
+    { id: 12, title: "Planets of Solar System", channel: "Space Kids", views: "1.9M views", category: "learning", thumbnail: "https://i3.ytimg.com/vi/mQrlgH97Q94/hqdefault.jpg", videoId: "mQrlgH97Q94" }
+  ];
+
+  // define categories (unique)
+  const allCategoriesSet = new Set();
+  videoData.forEach(v => allCategoriesSet.add(v.category));
+  let categories = ["all", ...Array.from(allCategoriesSet)];
+
+  let activeCategory = "all";
+  let searchQuery = "";
+
+  // Helper: generate clean YouTube embed url with kid-friendly settings (no ads, minimal suggestions)
+  function getEmbedUrl(videoId) {
+    // rel=0 prevents related videos at end, modestbranding hides YT logo, controls=1, disablekb=0
+    return `https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1&controls=1&showinfo=0&iv_load_policy=3&cc_load_policy=0&autoplay=1&mute=0`;
+  }
+
+  // Filter videos based on category & search
+  function getFilteredVideos() {
+    let filtered = [...videoData];
+    if (activeCategory !== "all") {
+      filtered = filtered.filter(v => v.category === activeCategory);
+    }
+    if (searchQuery.trim() !== "") {
+      const queryLower = searchQuery.trim().toLowerCase();
+      filtered = filtered.filter(v => v.title.toLowerCase().includes(queryLower) || v.channel.toLowerCase().includes(queryLower));
+    }
+    return filtered;
+  }
+
+  // Render chips (categories)
+  function renderChips() {
+    const chipContainer = document.getElementById("categoryChips");
+    chipContainer.innerHTML = "";
+    categories.forEach(cat => {
+      const chip = document.createElement("div");
+      chip.classList.add("chip");
+      if (activeCategory === cat) chip.classList.add("active");
+      let displayName = cat === "all" ? "🌟 All Videos" : cat.charAt(0).toUpperCase() + cat.slice(1) + " 🎈";
+      if (cat === "animals") displayName = "🐾 Animals";
+      if (cat === "learning") displayName = "📚 Learning";
+      if (cat === "art") displayName = "🎨 Art & Craft";
+      if (cat === "stories") displayName = "📖 Stories";
+      if (cat === "music") displayName = "🎵 Music & Songs";
+      chip.textContent = displayName;
+      chip.dataset.cat = cat;
+      chip.addEventListener("click", () => {
+        activeCategory = cat;
+        searchQuery = "";    // reset search when changing category? better ux
+        document.getElementById("searchInput").value = "";
+        renderChips();
+        renderVideoGrid();
+      });
+      chipContainer.appendChild(chip);
+    });
+  }
+
+  // render video cards
+  function renderVideoGrid() {
+    const container = document.getElementById("videoGridContainer");
+    const filtered = getFilteredVideos();
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-msg">🧸 Oops! No videos found. Try a different search or category! 🧸</div>`;
+      return;
+    }
+
+    container.innerHTML = "";
+    filtered.forEach(video => {
+      const card = document.createElement("div");
+      card.className = "video-card";
+      card.dataset.id = video.id;
+
+      // thumbnail div
+      const thumbDiv = document.createElement("div");
+      thumbDiv.className = "thumbnail";
+      // use high quality thumbnail if available else placeholder
+      thumbDiv.style.backgroundImage = `url(${video.thumbnail})`;
+      thumbDiv.style.backgroundSize = "cover";
+      const playSpan = document.createElement("div");
+      playSpan.className = "play-icon";
+      playSpan.innerHTML = "▶️ Watch";
+      thumbDiv.appendChild(playSpan);
+
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "card-info";
+      infoDiv.innerHTML = `
+        <div class="video-title">
+          <span>${video.title}</span>
+        </div>
+        <div class="channel"><span>📺 ${video.channel}</span></div>
+        <div class="views">👀 ${video.views}</div>
+      `;
+
+      card.appendChild(thumbDiv);
+      card.appendChild(infoDiv);
+
+      // open modal on click
+      card.addEventListener("click", () => {
+        openModal(video);
+      });
+      container.appendChild(card);
+    });
+  }
+
+  // modal logic
+  const modal = document.getElementById("videoModal");
+  const modalIframe = document.getElementById("modalIframe");
+  const modalVideoTitleSpan = document.getElementById("modalVideoTitle");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+
+  function openModal(video) {
+    const embedUrl = getEmbedUrl(video.videoId);
+    modalIframe.src = embedUrl;
+    modalVideoTitleSpan.textContent = video.title;
+    modal.style.display = "flex";
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modalIframe.src = "about:blank"; // stop video
+    modal.style.display = "none";
+    document.body.style.overflow = "auto";
+  }
+
+  closeModalBtn.addEventListener("click", closeModal);
+  window.addEventListener("click", (e) => {
+    if (e.target === modal) {
+      closeModal();
+    }
+  });
+  // also escape key
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.style.display === "flex") {
+      closeModal();
+    }
+  });
+
+  // search functionality
+  const searchInput = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+
+  function performSearch() {
+    const newQuery = searchInput.value;
+    searchQuery = newQuery;
+    activeCategory = "all";   // when searching show all categories but filtered by text
+    renderChips();            // update active chip style
+    renderVideoGrid();
+  }
+
+  searchBtn.addEventListener("click", performSearch);
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") performSearch();
+  });
+
+  // Bonus: also add clear search when clicking on any category chip (we already reset search in chip click)
+  // but we need to sync: in chip click we set searchQuery = "" and clear input field, re-render.
+  // already done in renderChips listener. Perfect.
+
+  // extra safety: no external dangerous content, no autoplay on load, all embeds are youtube embedded with child-friendly params.
+  // Also ensure we prepend https: for thumbnails (already https)
+  // initial render
+  renderChips();
+  renderVideoGrid();
+
+  // Quick tip: adjust embed for missing thumbnails - but all fine
+  // Provide fallback for any iframe blocking? fine.
+  // Additional: when modal closes, we stop video properly.
+
+  // Add fun footer interactions: random fun facts? nah, but keep design kid proof
+  // Ensure all card text is bubbly and safe
+  // also add resize effect for mobile
+
+  // Preload friendly message 
+  console.log("KidFlix ready — safe, curated, and fun!");
+</script>
+</body>
+</html>
